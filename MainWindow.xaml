@@ -1,0 +1,38 @@
+<Window x:Class="SiteMonitorApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Site Monitor" Height="450" Width="800"
+        Icon="/icon.ico"
+        Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+            <TextBox x:Name="UrlTextBox" Width="400" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+            <Button Content="Add Site" Click="AddSite_Click" Padding="10,5" Margin="0,0,10,0"/>
+            <Button Content="Refresh All" Click="RefreshAll_Click" Padding="10,5"/>
+        </StackPanel>
+
+        <ListView x:Name="SitesListView" Grid.Row="1" ItemsSource="{Binding Sites}" MouseDoubleClick="SitesListView_MouseDoubleClick">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="URL" DisplayMemberBinding="{Binding Url}" Width="300"/>
+                    <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="100"/>
+                    <GridViewColumn Header="Response Time (ms)" DisplayMemberBinding="{Binding ResponseTime}" Width="150"/>
+                    <GridViewColumn Header="Last Check" DisplayMemberBinding="{Binding LastCheck}" Width="150"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <CheckBox x:Name="AutostartCheckBox" Content="Run on Windows Startup" VerticalAlignment="Center" Margin="0,0,20,0" Checked="Autostart_Changed" Unchecked="Autostart_Changed"/>
+            <Button Content="View Raw" Click="ViewRaw_Click" Padding="10,5" Margin="0,0,10,0"/>
+            <Button Content="Refresh" Click="RefreshSite_Click" Padding="10,5" Margin="0,0,10,0"/>
+            <Button Content="Remove Selected" Click="RemoveSite_Click" Padding="10,5"/>
+        </StackPanel>
+    </Grid>
+</Window>

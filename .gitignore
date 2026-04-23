@@ -1,0 +1,54 @@
+# Visual Studio / .NET
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio settings and cache
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.rsuser
+
+# IDEs
+.idea/
+*.sln.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Build results and artifacts
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Ll]og/
+*.cache
+*.pdb
+*.nupkg
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Windows image cache
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Publish directories
+publish/
+*.[Pp]ublish.xml
+
+# Logs
+*.log
+
+# NuGet
+*.nuget.props
+*.nuget.targets
