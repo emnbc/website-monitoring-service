@@ -11,6 +11,7 @@ namespace SiteMonitorApp.Models
         private long _responseTime;
         private DateTime? _lastCheck;
         private bool _isUp;
+        private bool _isAutoRefreshEnabled = true;
 
         public string Url
         {
@@ -40,6 +41,12 @@ namespace SiteMonitorApp.Models
         {
             get => _isUp;
             set { _isUp = value; OnPropertyChanged(); }
+        }
+
+        public bool IsAutoRefreshEnabled
+        {
+            get => _isAutoRefreshEnabled;
+            set { _isAutoRefreshEnabled = value; OnPropertyChanged(); }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

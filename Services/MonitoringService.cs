@@ -14,6 +14,8 @@ namespace SiteMonitorApp.Services
         private readonly HttpClient _httpClient;
         private CancellationTokenSource? _cts;
         private readonly ObservableCollection<MonitoredSite> _sites;
+        
+        public int GlobalUpdateIntervalMinutes { get; set; } = 1;
 
         public MonitoringService(ObservableCollection<MonitoredSite> sites)
         {
@@ -43,12 +45,25 @@ namespace SiteMonitorApp.Services
                 foreach (var site in sitesToCheck)
                 {
                     if (token.IsCancellationRequested) break;
+                    
+                    if (!site.IsAutoRefreshEnabled) continue;
+
+                    if (site.LastCheck.HasValue)
+                    {
+                        var timeSinceLastCheck = DateTime.Now - site.LastCheck.Value;
+                        if (timeSinceLastCheck.TotalMinutes < GlobalUpdateIntervalMinutes)
+                        {
+                            continue; // Skip, interval hasn't passed
+                        }
+                    }
+
                     await CheckSite(site);
                 }
                 
                 try 
                 {
-                    await Task.Delay(TimeSpan.FromMinutes(1), token); 
+                    // Проверяем каждые 15 секунд, чтобы точно реагировать на разные интервалы
+                    await Task.Delay(TimeSpan.FromSeconds(15), token); 
                 }
                 catch (TaskCanceledException) 
                 {

@@ -5,12 +5,18 @@
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         
-        <TextBlock x:Name="StatusTextBlock" Margin="0,0,0,10" FontWeight="Bold"/>
+        <TextBlock x:Name="StatusTextBlock" Grid.Row="0" Margin="0,0,0,10" FontWeight="Bold"/>
         
-        <TextBox x:Name="RawContentTextBox" Grid.Row="1" 
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBox x:Name="SearchTextBox" Width="250" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+            <Button Content="Find Next" Click="FindNext_Click" Padding="15,5"/>
+        </StackPanel>
+        
+        <TextBox x:Name="RawContentTextBox" Grid.Row="2" 
                  IsReadOnly="True" 
                  TextWrapping="Wrap" 
                  VerticalScrollBarVisibility="Auto" 

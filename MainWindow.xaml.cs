@@ -20,14 +20,52 @@ namespace SiteMonitorApp
             _monitoringService = new MonitoringService(Sites);
             _monitoringService.Start();
 
+            int globalInterval = StorageService.LoadGlobalInterval();
+            _monitoringService.GlobalUpdateIntervalMinutes = globalInterval;
+            
+            bool intervalFound = false;
+            foreach (System.Windows.Controls.ComboBoxItem item in GlobalIntervalComboBox.Items)
+            {
+                if (item.Content.ToString() == globalInterval.ToString())
+                {
+                    GlobalIntervalComboBox.SelectedItem = item;
+                    intervalFound = true;
+                    break;
+                }
+            }
+            if (!intervalFound && GlobalIntervalComboBox.Items.Count > 1)
+            {
+                GlobalIntervalComboBox.SelectedIndex = 1; // Default to "5"
+            }
+
             AutostartCheckBox.IsChecked = AutostartService.IsAutostartEnabled();
             
-            // Sync collection changes back to monitoring service (simple approach)
+            foreach (var site in Sites)
+            {
+                site.PropertyChanged += Site_PropertyChanged;
+            }
+
             Sites.CollectionChanged += (s, e) => {
+                if (e.OldItems != null)
+                {
+                    foreach (MonitoredSite item in e.OldItems)
+                        item.PropertyChanged -= Site_PropertyChanged;
+                }
+                if (e.NewItems != null)
+                {
+                    foreach (MonitoredSite item in e.NewItems)
+                        item.PropertyChanged += Site_PropertyChanged;
+                }
                 StorageService.SaveSites(new System.Collections.Generic.List<MonitoredSite>(Sites));
-                // Re-syncing the monitoring service is more complex in a real app, 
-                // but for this example, we'll keep it simple.
             };
+        }
+
+        private void Site_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MonitoredSite.IsAutoRefreshEnabled))
+            {
+                StorageService.SaveSites(new System.Collections.Generic.List<MonitoredSite>(Sites));
+            }
         }
 
         private async void AddSite_Click(object sender, RoutedEventArgs e)
@@ -81,10 +119,7 @@ namespace SiteMonitorApp
         {
             if (SitesListView.SelectedItem is MonitoredSite selectedSite)
             {
-                var rawWindow = new RawResponseWindow(selectedSite.Url)
-                {
-                    Owner = this
-                };
+                var rawWindow = new RawResponseWindow(selectedSite.Url);
                 rawWindow.Show();
             }
         }
@@ -93,10 +128,7 @@ namespace SiteMonitorApp
         {
             if (SitesListView.SelectedItem is MonitoredSite selectedSite)
             {
-                var rawWindow = new RawResponseWindow(selectedSite.Url)
-                {
-                    Owner = this
-                };
+                var rawWindow = new RawResponseWindow(selectedSite.Url);
                 rawWindow.Show();
             }
             else
@@ -116,6 +148,18 @@ namespace SiteMonitorApp
             if (AutostartCheckBox.IsChecked.HasValue)
             {
                 AutostartService.SetAutostart(AutostartCheckBox.IsChecked.Value);
+            }
+        }
+
+        private void GlobalIntervalComboBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (GlobalIntervalComboBox.SelectedItem is System.Windows.Controls.ComboBoxItem selectedItem && _monitoringService != null)
+            {
+                if (int.TryParse(selectedItem.Content.ToString(), out int newInterval))
+                {
+                    _monitoringService.GlobalUpdateIntervalMinutes = newInterval;
+                    StorageService.SaveGlobalInterval(newInterval);
+                }
             }
         }
     }

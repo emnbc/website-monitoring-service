@@ -14,8 +14,7 @@ namespace SiteMonitorApp
             base.OnStartup(e);
             
             _notifyIcon = new TaskbarIcon();
-            // Use a standard system icon if no custom icon is available
-            _notifyIcon.Icon = SystemIcons.Application;
+            _notifyIcon.IconSource = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/icon.ico"));
             _notifyIcon.ToolTipText = "Site Monitor is running";
             _notifyIcon.DoubleClickCommand = new RelayCommand(_ => ShowMainWindow());
             

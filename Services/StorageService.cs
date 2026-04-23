@@ -14,6 +14,12 @@ namespace SiteMonitorApp.Services
             "sites.json"
         );
 
+        private static readonly string SettingsFilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "SiteMonitorApp",
+            "settings.json"
+        );
+
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
         {
             WriteIndented = true
@@ -55,6 +61,38 @@ namespace SiteMonitorApp.Services
             {
                 Console.WriteLine($"Error saving sites: {ex.Message}");
             }
+        }
+
+        public static int LoadGlobalInterval()
+        {
+            if (!File.Exists(SettingsFilePath)) return 5;
+            try
+            {
+                string json = File.ReadAllText(SettingsFilePath);
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.TryGetProperty("GlobalIntervalMinutes", out var prop))
+                {
+                    return prop.GetInt32();
+                }
+            }
+            catch { }
+            return 5;
+        }
+
+        public static void SaveGlobalInterval(int interval)
+        {
+            try
+            {
+                string? directory = Path.GetDirectoryName(SettingsFilePath);
+                if (directory != null && !Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+                var config = new { GlobalIntervalMinutes = interval };
+                string json = JsonSerializer.Serialize(config, Options);
+                File.WriteAllText(SettingsFilePath, json);
+            }
+            catch { }
         }
     }
 }
